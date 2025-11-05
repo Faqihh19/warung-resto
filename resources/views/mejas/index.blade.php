@@ -22,8 +22,6 @@
                                 <th>No Meja</th>
                                 <th>Kapasitas</th>
                                 <th>Status</th>
-                                <th>Keterangan</th>
-                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -40,10 +38,7 @@
                                         <span class="badge bg-warning">Reserved</span>
                                     @endif
                                 </td>
-                                <td>{{ $meja->keterangan ?? '-' }}</td>
-                                <td>
-                                    <a href="{{ route('mejas.edit', $meja) }}" class="btn btn-warning btn-sm">Edit</a>
-                                </td>
+                                
                             </tr>
                             @endforeach
                         </tbody>

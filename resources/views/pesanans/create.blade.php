@@ -1,122 +1,141 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="mb-0">Tambah Pesanan Baru</h4>
-                    </div>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Tambah Pesanan Baru</h4>
+                </div>
 
-                    <div class="card-body">
-                        <form action="{{ route('pesanans.store') }}" method="POST">
-                            @csrf
+                <div class="card-body">
+                    <form action="{{ route('pesanans.store') }}" method="POST">
+                        @csrf
 
-                            <div class="mb-3">
-                                <label for="idmenu" class="form-label">Pilih Menu</label>
-                                <select class="form-select @error('idmenu') is-invalid @enderror" id="idmenu"
-                                    name="idmenu" required>
-                                    <option value="">-- Pilih Menu --</option>
-                                    @foreach ($menus as $menu)
-                                        <option value="{{ $menu->idmenu }}" data-harga="{{ $menu->harga }}"
-                                            {{ old('idmenu') == $menu->idmenu ? 'selected' : '' }}>
-                                            {{ $menu->namamenu }} - Rp {{ number_format($menu->harga, 0, ',', '.') }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('idmenu')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                        {{-- Nama Pelanggan --}}
+                        <div class="mb-3">
+                            <label for="namapelanggan" class="form-label">Nama Pelanggan</label>
+                            <input type="text" class="form-control @error('namapelanggan') is-invalid @enderror"
+                                id="namapelanggan" name="namapelanggan"
+                                value="{{ old('namapelanggan') }}" placeholder="Masukkan nama pelanggan baru" required>
+                            @error('namapelanggan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                            <div class="mb-3">
-                                <label for="namapelanggan" class="form-label">Nama Pelanggan</label>
-                                <input type="text" class="form-control @error('namapelanggan') is-invalid @enderror"
-                                    id="namapelanggan" name="namapelanggan" value="{{ old('namapelanggan') }}"
-                                    placeholder="Masukkan nama pelanggan baru" required>
-                                @error('namapelanggan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                        {{-- Nomor HP --}}
+                        <div class="mb-3">
+                            <label for="nohp" class="form-label">Nomor HP (Opsional)</label>
+                            <input type="text" class="form-control @error('nohp') is-invalid @enderror"
+                                id="nohp" name="nohp" value="{{ old('nohp') }}" placeholder="Contoh: 08123456789">
+                            @error('nohp')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                            <div class="mb-3">
-                                <label for="idmeja">Pilih Meja</label>
-                                <select name="idmeja" id="idmeja" class="form-control" required>
-                                    <option value="">-- Pilih Meja --</option>
-                                    @foreach ($mejas as $meja)
-                                        <option value="{{ $meja->idmeja }}">
-                                            Meja {{ $meja->nomor_meja }} ({{ ucfirst($meja->status) }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
+                        {{-- Pilih Meja --}}
+                        <div class="mb-3">
+                            <label for="idmeja" class="form-label">Pilih Meja</label>
+                            <select name="idmeja" id="idmeja" class="form-select" required>
+                                <option value="">-- Pilih Meja --</option>
+                                @foreach ($mejas as $meja)
+                                    <option value="{{ $meja->idmeja }}">
+                                        Meja {{ $meja->nomor_meja }} ({{ ucfirst($meja->status) }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                            <div class="mb-3">
-                                <label for="jumlah" class="form-label">Jumlah</label>
-                                <input type="number" class="form-control @error('jumlah') is-invalid @enderror"
-                                    id="jumlah" name="jumlah" value="{{ old('jumlah') }}" min="1" required
-                                    onchange="calculateTotal()">
-                                @error('jumlah')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="alert alert-info">
-                                    <label class="form-label"><strong>Total Harga:</strong></label>
-                                    <div id="total-harga" class="fs-5 text-primary">Rp 0</div>
+                        {{-- Daftar Menu Pesanan --}}
+                        <div class="mb-3">
+                            <label class="form-label">Menu Pesanan</label>
+                            <div id="menu-container">
+                                <div class="menu-item border rounded p-3 mb-2">
+                                    <div class="row">
+                                        <div class="col-md-7">
+                                            <select name="pesanan[]" class="form-select" required onchange="calculateTotal()">
+                                                <option value="">-- Pilih Menu --</option>
+                                                @foreach ($menus as $menu)
+                                                    <option value="{{ $menu->idmenu }}" data-harga="{{ $menu->harga }}">
+                                                        {{ $menu->namamenu }} - Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <input type="number" name="jumlah[]" class="form-control" value="1" min="1"
+                                                required onchange="calculateTotal()">
+                                        </div>
+                                        <div class="col-md-2 d-grid">
+                                            <button type="button" class="btn btn-danger" onclick="removeMenu(this)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="mb-3">
-                                <label for="iduser" class="form-label">Penanggung Jawab</label>
-                                <select class="form-select @error('iduser') is-invalid @enderror" id="iduser"
-                                    name="iduser" required>
-                                    <option value="">-- Pilih User --</option>
-                                    <option value="{{ auth()->user()->id }}" selected>
-                                        {{ auth()->user()->namauser ?? auth()->user()->name }}
-                                    </option>
-                                </select>
-                                @error('iduser')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                            <button type="button" class="btn btn-success btn-sm mt-2" onclick="addMenu()">
+                                + Tambah Menu
+                            </button>
+                        </div>
 
-
-                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                <a href="{{ route('pesanans.index') }}" class="btn btn-secondary me-md-2">
-                                    <i class="fas fa-arrow-left"></i> Kembali
-                                </a>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-save"></i> Simpan
-                                </button>
+                        {{-- Total Harga --}}
+                        <div class="mb-3">
+                            <div class="alert alert-info">
+                                <strong>Total Harga:</strong>
+                                <div id="total-harga" class="fs-5 text-primary mt-2">Rp 0</div>
                             </div>
-                        </form>
-                    </div>
+                        </div>
+
+                        {{-- ID User --}}
+                        <input type="hidden" name="iduser" value="{{ auth()->id() }}">
+
+                        {{-- Tombol Aksi --}}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ route('pesanans.index') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Simpan Pesanan
+                            </button>
+                        </div>
+
+                    </form>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <script>
-        function calculateTotal() {
-            const menuSelect = document.getElementById('idmenu');
-            const jumlahInput = document.getElementById('jumlah');
-            const totalElement = document.getElementById('total-harga');
+{{-- Script Dinamis --}}
+<script>
+function addMenu() {
+    const container = document.getElementById('menu-container');
+    const item = container.firstElementChild.cloneNode(true);
+    item.querySelector('select').selectedIndex = 0;
+    item.querySelector('input').value = 1;
+    container.appendChild(item);
+}
 
-            if (menuSelect.value && jumlahInput.value) {
-                const harga = parseInt(menuSelect.selectedOptions[0].getAttribute('data-harga'));
-                const jumlah = parseInt(jumlahInput.value);
-                const total = harga * jumlah;
-                totalElement.textContent = 'Rp ' + total.toLocaleString('id-ID');
-            } else {
-                totalElement.textContent = 'Rp 0';
-            }
-        }
+function removeMenu(button) {
+    const container = document.getElementById('menu-container');
+    if (container.children.length > 1) {
+        button.closest('.menu-item').remove();
+        calculateTotal();
+    }
+}
 
-        // Event listeners
-        document.getElementById('idmenu').addEventListener('change', calculateTotal);
-        document.getElementById('jumlah').addEventListener('input', calculateTotal);
-    </script>
+function calculateTotal() {
+    let total = 0;
+    document.querySelectorAll('#menu-container .menu-item').forEach(item => {
+        const select = item.querySelector('select');
+        const jumlah = parseInt(item.querySelector('input').value) || 0;
+        const harga = parseInt(select.selectedOptions[0]?.getAttribute('data-harga')) || 0;
+        total += harga * jumlah;
+    });
+    document.getElementById('total-harga').textContent = 'Rp ' + total.toLocaleString('id-ID');
+}
+</script>
 @endsection

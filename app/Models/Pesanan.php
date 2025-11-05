@@ -11,14 +11,18 @@ class Pesanan extends Model
     public $timestamps = true;
 
     protected $fillable = [
-        'idmenu',
         'idpelanggan',
-        'jumlah',
         'iduser',
         'idmeja',
     ];
 
     // Relationships
+    public function detailPesanans()
+    {
+        // format: hasMany(RelasiClass::class, 'foreign_key', 'local_key')
+        return $this->hasMany(DetailPesanan::class, 'idpesanan', 'idpesanan');
+    }
+
     public function menu()
     {
         return $this->belongsTo(Menu::class, 'idmenu');

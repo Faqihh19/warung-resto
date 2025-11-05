@@ -13,16 +13,16 @@ return new class extends Migration
     {
         Schema::create('pesanans', function (Blueprint $table) {
             $table->id('idpesanan');
-            $table->unsignedBigInteger('idmenu');
-            $table->unsignedBigInteger('idpelanggan');
-            $table->integer('jumlah');
-            $table->unsignedBigInteger('iduser');
+            $table->foreignId('idpelanggan')->constrained('pelanggans','idpelanggan')->cascadeOnDelete();
+            $table->foreignId('iduser')->constrained('users');
             $table->timestamps();
-
-            // Foreign key constraints
-            $table->foreign('idmenu')->references('idmenu')->on('menus')->onDelete('cascade');
-            $table->foreign('idpelanggan')->references('idpelanggan')->on('pelanggans')->onDelete('cascade');
-            $table->foreign('iduser')->references('id')->on('users')->onDelete('cascade');
+        });
+        Schema::create('detail_pesanans', function (Blueprint $table) {
+            $table->id('iddetail');
+            $table->foreignId('idpesanan')->constrained('pesanans','idpesanan')->cascadeOnDelete();
+            $table->foreignId('idmenu')->constrained('menus','idmenu')->cascadeOnDelete();
+            $table->integer('jumlah');
+            $table->timestamps();
         });
     }
 
@@ -31,6 +31,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('detail_pesanans');
         Schema::dropIfExists('pesanans');
     }
 };

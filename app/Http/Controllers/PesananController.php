@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Pesanan;
-use App\Models\Menu;
-use App\Models\Pelanggan;
+use App\Models\detailPesanan;
 use PDF;
+use App\Models\Meja;
+use App\Models\Menu;
+use App\Models\Pesanan;
+use App\Models\Pelanggan;
+use Illuminate\Http\Request;
 
 class PesananController extends Controller
 {
@@ -25,7 +27,7 @@ class PesananController extends Controller
     public function create()
     {
         $menus = Menu::all();
-        $mejas = \App\Models\Meja::where('status', 'tersedia')->get();
+        $mejas = Meja::where('status', 'tersedia')->get();
         $pelanggans = Pelanggan::all();
         return view('pesanans.create', compact('menus', 'pelanggans', 'mejas'));
     }
@@ -36,14 +38,16 @@ class PesananController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'idmenu' => 'required|exists:menus,idmenu',
             'namapelanggan' => 'required|string|max:100',
             'nohp' => 'nullable|string|max:20',
-            'jumlah' => 'required|integer|min:1',
+            'pesanan' => 'required|array|min:1',
+            'pesanan.*' => 'exists:menus,idmenu',
+            'jumlah' => 'required|array|min:1',
+            'jumlah.*' => 'integer|min:1'
         ]);
 
         // Buat pelanggan baru
-        $pelanggan = \App\Models\Pelanggan::create([
+        $pelanggan = Pelanggan::create([
             'namapelanggan' => $request->namapelanggan,
             'nohp' => $request->nohp ?? '-',
             'alamat' => '-',
@@ -55,10 +59,17 @@ class PesananController extends Controller
             'idpelanggan' => $pelanggan->idpelanggan,
         ]);
 
-        \App\Models\Pesanan::create($request->only(['idmenu', 'idpelanggan', 'jumlah', 'iduser', 'idmeja']));
-        \App\Models\Meja::where('idmeja', $request->idmeja)->update([
+        $order = Pesanan::create($request->only(['idpelanggan', 'iduser', 'idmeja']));
+        Meja::where('idmeja', $request->idmeja)->update([
             'status' => 'terisi'
         ]);
+        foreach ($request->pesanan as $index => $productId) {
+            detailPesanan::create([
+                'idpesanan' => $order->idpesanan,
+                'idmenu' => $productId,
+                'jumlah' => $request->jumlah[$index],
+            ]);
+        }
         return redirect()->route('pesanans.index')->with('success', 'Pesanan berhasil ditambahkan.');
     }
 
