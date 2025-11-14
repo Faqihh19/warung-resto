@@ -20,13 +20,9 @@ class Pesanan extends Model
     public function detailPesanans()
     {
         // format: hasMany(RelasiClass::class, 'foreign_key', 'local_key')
-        return $this->hasMany(DetailPesanan::class, 'idpesanan', 'idpesanan');
+        return $this->hasMany(DetailPesanan::class, 'idpesanan');
     }
 
-    public function menu()
-    {
-        return $this->belongsTo(Menu::class, 'idmenu');
-    }
 
     public function pelanggan()
     {
@@ -48,13 +44,15 @@ class Pesanan extends Model
         return $this->hasOne(Transaksi::class, 'idpesanan');
     }
 
-    public function meja() {
+    public function meja()
+    {
         return $this->belongsTo(Meja::class, 'idmeja', 'idmeja');
     }
 
     // Accessor untuk subtotal
     public function getSubtotalAttribute()
     {
-        return $this->menu->harga * $this->jumlah;
+        return ($this->menu ? $this->menu->harga : 0) * $this->jumlah;
     }
+
 }

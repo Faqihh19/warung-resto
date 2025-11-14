@@ -17,7 +17,7 @@ class PesananController extends Controller
      */
     public function index()
     {
-        $pesanans = Pesanan::with(['menu', 'pelanggan', 'user'])->get();
+        $pesanans = Pesanan::with(['detailPesanans.menu', 'pelanggan', 'user'])->get();
         return view('pesanans.index', compact('pesanans'));
     }
 
@@ -79,7 +79,7 @@ class PesananController extends Controller
      */
     public function show(Pesanan $pesanan)
     {
-        $pesanan->load(['menu', 'pelanggan', 'user']);
+        $pesanan->load(['detailPesanans.menu', 'pelanggan', 'user']);
         return view('pesanans.show', compact('pesanan'));
     }
 
@@ -90,21 +90,56 @@ class PesananController extends Controller
     {
         $menus = Menu::all();
         $pelanggans = Pelanggan::all();
-        return view('pesanans.edit', compact('pesanan', 'menus', 'pelanggans'));
-    }
+        $mejas = Meja::where('status', 'tersedia')
+            ->orWhere('idmeja', $pesanan->idmeja) // biar meja pesanan lama tetap muncul
+            ->get();
 
+        return view('pesanans.edit', compact('pesanan', 'menus', 'pelanggans', 'mejas'));
+    }
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, Pesanan $pesanan)
     {
         $request->validate([
-            'idmenu' => 'required|exists:menus,idmenu',
-            'idpelanggan' => 'required|exists:pelanggans,idpelanggan',
-            'jumlah' => 'required|integer|min:1',
+            'idmeja' => 'required|exists:mejas,idmeja',
+            'pesanan' => 'required|array|min:1',
+            'pesanan.*' => 'exists:menus,idmenu',
+            'jumlah' => 'required|array|min:1',
+            'jumlah.*' => 'integer|min:1',
         ]);
 
-        $pesanan->update($request->all());
+        // Update meja kalau berubah
+        if ($pesanan->idmeja != $request->idmeja) {
+            // Kembalikan status meja lama ke tersedia
+            \App\Models\Meja::where('idmeja', $pesanan->idmeja)->update(['status' => 'tersedia']);
+
+            // Tandai meja baru jadi terisi
+            \App\Models\Meja::where('idmeja', $request->idmeja)->update(['status' => 'terisi']);
+
+            $pesanan->idmeja = $request->idmeja;
+        }
+
+        // Update pelanggan kalau ada perubahan
+        if ($request->has('idpelanggan')) {
+            $pesanan->idpelanggan = $request->idpelanggan;
+        }
+
+        // Update user terakhir yang mengedit
+        $pesanan->iduser = auth()->id();
+        $pesanan->save();
+
+        // Hapus semua detail pesanan lama
+        $pesanan->detailPesanans()->delete();
+
+        // Tambah ulang detail pesanan baru
+        foreach ($request->pesanan as $index => $idmenu) {
+            \App\Models\detailPesanan::create([
+                'idpesanan' => $pesanan->idpesanan,
+                'idmenu' => $idmenu,
+                'jumlah' => $request->jumlah[$index],
+            ]);
+        }
 
         return redirect()->route('pesanans.index')->with('success', 'Pesanan berhasil diperbarui.');
     }
@@ -129,11 +164,9 @@ class PesananController extends Controller
         return redirect()->route('pesanans.index')->with('success', 'Pesanan berhasil dihapus, meja sudah tersedia kembali.');
     }
 
-
-
     public function cetak(Pesanan $pesanan)
     {
-        $pesanan->load(['menu', 'pelanggan', 'user', 'transaksi']);
+        $pesanan->load(['detailPesanans.menu', 'pelanggan', 'user', 'transaksi']);
 
         $pdf = PDF::loadView('pesanans.struk', compact('pesanan'))
             ->setPaper('A5', 'portrait');

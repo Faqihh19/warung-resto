@@ -35,13 +35,22 @@
 
                         <div class="row mb-4">
                             <div class="col-sm-3"><strong>Menu:</strong></div>
-                            <div class="col-sm-9">{{ $pesanan->menu->namamenu }}</div>
+                            <div class="col-sm-9">
+                                @foreach ($pesanan->detailPesanans as $detail)
+                                    {{ $detail->menu->namamenu ?? '-' }} ({{ $detail->jumlah }}x)<br>
+                                @endforeach
+                            </div>
                         </div>
 
                         <div class="row mb-4">
                             <div class="col-sm-3"><strong>Harga per Item:</strong></div>
-                            <div class="col-sm-9">Rp {{ number_format($pesanan->menu->harga, 0, ',', '.') }}</div>
+                            <div class="col-sm-9">
+                                @foreach ($pesanan->detailPesanans as $detail)
+                                    Rp {{ number_format($detail->menu->harga ?? 0, 0, ',', '.') }}<br>
+                                @endforeach
+                            </div>
                         </div>
+
 
                         <div class="row mb-4">
                             <div class="col-sm-3"><strong>Pelanggan:</strong></div>
@@ -53,16 +62,20 @@
                             <div class="col-sm-9">{{ $pesanan->pelanggan->nohp }}</div>
                         </div>
 
-                        <div class="row mb-4">
-                            <div class="col-sm-3"><strong>Jumlah:</strong></div>
-                            <div class="col-sm-9">{{ $pesanan->jumlah }}</div>
-                        </div>
+                        @php
+                            $totalHarga = 0;
+                            foreach ($pesanan->detailPesanans as $detail) {
+                                $totalHarga += ($detail->menu->harga ?? 0) * $detail->jumlah;
+                            }
+                        @endphp
 
                         <div class="row mb-4">
                             <div class="col-sm-3"><strong>Total Harga:</strong></div>
-                            <div class="col-sm-9 fs-5 text-primary">Rp
-                                {{ number_format($pesanan->jumlah * $pesanan->menu->harga, 0, ',', '.') }}</div>
+                            <div class="col-sm-9 fs-5 text-primary">
+                                Rp {{ number_format($totalHarga, 0, ',', '.') }}
+                            </div>
                         </div>
+
 
                         <div class="row mb-4">
                             <div class="col-sm-3"><strong>Status:</strong></div>

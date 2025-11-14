@@ -81,7 +81,6 @@
             <div class="card">
                 <div class="card-body text-center">
                     <p>Tanggal: {{ date('d F Y') }}</p>
-                    <p>Waktu: {{ date('H:i') }}</p>
                     <p>Role: {{ ucfirst(Auth::user()->role) }}</p>
                 </div>
             </div>

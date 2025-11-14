@@ -43,7 +43,7 @@
 <body>
     <div class="center">
         <h2>Warung Babe</h2>
-        <small>Jl. Contoh No.123, Jakarta</small>
+        <small>Jl. Buluh, Gg.Hj.Sebin No 31C</small>
         <hr>
     </div>
 
@@ -62,25 +62,38 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>{{ $pesanan->menu->namamenu }}</td>
-                <td>{{ $pesanan->jumlah }}</td>
-                <td class="right">Rp {{ number_format($pesanan->menu->harga, 0, ',', '.') }}</td>
-                <td class="right">Rp {{ number_format($pesanan->menu->harga * $pesanan->jumlah, 0, ',', '.') }}</td>
-            </tr>
+            @foreach($pesanan->detailPesanans as $detail)
+                <tr>
+                    <td>{{ $detail->menu->namamenu ?? 'Menu tidak ditemukan' }}</td>
+                    <td>{{ $detail->jumlah }}</td>
+                    <td class="right">Rp {{ number_format($detail->menu->harga ?? 0, 0, ',', '.') }}</td>
+                    <td class="right">Rp {{ number_format(($detail->menu->harga ?? 0) * $detail->jumlah, 0, ',', '.') }}
+                    </td>
+                </tr>
+            @endforeach
         </tbody>
+
 
     </table>
 
+    @php
+        $total = 0;
+        foreach ($pesanan->detailPesanans as $detail) {
+            $total += ($detail->menu->harga ?? 0) * $detail->jumlah;
+        }
+    @endphp
+
     <p class="right mt-2">
         <strong>Total:</strong>
-        Rp {{ number_format($pesanan->menu->harga * $pesanan->jumlah, 0, ',', '.') }}
+        Rp {{ number_format($total, 0, ',', '.') }}
     </p>
+
 
     @if ($pesanan->transaksi)
         <p class="right"><strong>Bayar:</strong> Rp {{ number_format($pesanan->transaksi->bayar, 0, ',', '.') }}</p>
         <p class="right"><strong>Kembalian:</strong> Rp
-            {{ number_format($pesanan->transaksi->kembalian, 0, ',', '.') }}</p>
+            {{ number_format($pesanan->transaksi->kembalian, 0, ',', '.') }}
+        </p>
     @endif
 
     <div class="center mt-2">

@@ -23,7 +23,7 @@ class detailPesanan extends Model
 
     public function menu()
     {
-        return $this->belongsTo(Menu::class, 'idmenu', 'idmenu');
+        return $this->belongsTo(Menu::class, 'idmenu');
     }
 
     public function user()

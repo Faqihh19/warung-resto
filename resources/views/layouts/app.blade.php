@@ -17,192 +17,56 @@
         rel="stylesheet">
 
     <style>
+        /* Warna Hijau Utama */
         body {
-            font-family: 'Poppins', sans-serif;
             background-color: #f8f9fa;
-            min-height: 100vh;
         }
 
+        /* Sidebar Hijau */
         .sidebar {
-            min-height: 100vh;
             background-color: #00880F;
+            min-height: 100vh;
             padding-top: 20px;
-            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
         }
 
         .sidebar .nav-link {
-            color: rgba(255, 255, 255, 0.85);
+            color: white;
             padding: 12px 20px;
-            margin: 4px 15px;
-            border-radius: 8px;
-            transition: all 0.3s ease;
-            font-weight: 500;
-        }
-
-        .sidebar .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.15);
-            color: #fff;
-            transform: translateX(3px);
         }
 
         .sidebar .nav-link.active {
-            background-color: #fff;
+            background-color: white;
             color: #00880F;
-            font-weight: 600;
         }
 
-        .main-content {
-            padding: 25px;
-            background-color: #f8f9fa;
-        }
-
+        /* Navbar Hijau */
         .navbar {
             background-color: #00880F !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         }
 
         .navbar-brand {
-            color: #fff !important;
-            font-weight: 700;
-            font-size: 1.5rem;
+            color: white !important;
         }
 
-        .navbar-nav .nav-link {
-            color: rgba(255, 255, 255, 0.9) !important;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-
-        .navbar-nav .nav-link:hover {
-            color: #fff !important;
-        }
-
-        .dropdown-menu {
-            background: #fff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .dropdown-item {
-            color: #1e293b;
-            transition: all 0.3s ease;
-        }
-
-        .dropdown-item:hover {
-            background-color: #00880F;
-            color: #fff;
-        }
-
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            background: #fff;
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-        }
-
+        /* Card */
         .card-header {
             background-color: #00880F;
-            border-bottom: none;
-            font-weight: 600;
-            color: #fff;
-            padding: 15px 20px;
-            font-size: 1.05rem;
+            color: white;
         }
 
-        .btn {
-            border-radius: 8px;
-            padding: 10px 20px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            border: none;
-        }
-
+        /* Button */
         .btn-primary {
             background-color: #00880F;
         }
 
         .btn-primary:hover {
             background-color: #006b0c;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 136, 15, 0.3);
         }
 
-        .btn-success {
-            background-color: #00AA13;
-        }
-
-        .btn-success:hover {
-            background-color: #008810;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 170, 19, 0.3);
-        }
-
-        .btn-warning {
-            background-color: #f59e0b;
-            color: #fff;
-        }
-
-        .btn-warning:hover {
-            background-color: #d97706;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(245, 158, 11, 0.3);
-        }
-
-        .btn-danger {
-            background-color: #ef4444;
-        }
-
-        .btn-danger:hover {
-            background-color: #dc2626;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
-        }
-
-        .table {
-            background: #fff;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
+        /* Table */
         .table thead th {
             background-color: #00880F;
-            color: #fff;
-            border: none;
-            font-weight: 600;
-            padding: 14px;
-        }
-
-        .table tbody tr {
-            transition: all 0.2s ease;
-        }
-
-        .table tbody tr:hover {
-            background-color: rgba(0, 136, 15, 0.04);
-        }
-
-        .form-control {
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            padding: 10px 15px;
-            transition: all 0.3s ease;
-        }
-
-        .form-control:focus {
-            border-color: #00880F;
-            box-shadow: 0 0 0 0.2rem rgba(0, 136, 15, 0.15);
-        }
-
-        .form-label {
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 8px;
+            color: white;
         }
     </style>
 
@@ -224,9 +88,8 @@
                                 {{ Auth::user()->namauser }} ({{ ucfirst(Auth::user()->role) }})
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="#"
-                                        onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
+                                <li><a class="dropdown-item" href="#" onclick="event.preventDefault();
+                                                         document.getElementById('logout-form').submit();">
                                         Keluar</a></li>
                             </ul>
                         </div>

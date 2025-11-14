@@ -56,7 +56,6 @@
                                     <th>ID Pesanan</th>
                                     <th>Menu</th>
                                     <th>Pelanggan</th>
-                                    <th>Jumlah Item</th>
                                     <th>Total</th>
                                     <th>Bayar</th>
                                     <th>Kembalian</th>
@@ -69,9 +68,16 @@
                                 <tr>
                                     <td>{{ $transaksi->idtransaksi }}</td>
                                     <td>{{ $transaksi->idpesanan }}</td>
-                                    <td>{{ $transaksi->pesanan->menu->namamenu }}</td>
+                                    <td>
+                                        <ul>
+                                                @foreach($transaksi->pesanan->detailPesanans as $i)
+                                                <li>
+                                                    {{ $i->menu->namamenu }}(x{{ $i->jumlah }})                                   
+                                                </li>
+                                                @endforeach
+                                        </ul>
+                                    </td>
                                     <td>{{ $transaksi->pesanan->pelanggan->namapelanggan }}</td>
-                                    <td>{{ $transaksi->pesanan->jumlah }}</td>
                                     <td>Rp {{ number_format($transaksi->total, 0, ',', '.') }}</td>
                                     <td>Rp {{ number_format($transaksi->bayar, 0, ',', '.') }}</td>
                                     <td>Rp {{ number_format($transaksi->bayar - $transaksi->total, 0, ',', '.') }}</td>

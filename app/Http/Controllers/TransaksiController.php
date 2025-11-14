@@ -14,7 +14,7 @@ class TransaksiController extends Controller
      */
     public function index()
     {
-        $query = Transaksi::with(['pesanan.menu', 'pesanan.pelanggan']);
+        $query = Transaksi::with(['pesanan.detailPesanans', 'pesanan.pelanggan']);
 
         // Filter by date if provided
         if (request('tanggal')) {
@@ -31,7 +31,7 @@ class TransaksiController extends Controller
      */
     public function create()
     {
-        $pesanans = Pesanan::whereDoesntHave('transaksi')->with(['menu', 'pelanggan'])->orderBy('created_at', 'desc')->get();
+        $pesanans = Pesanan::whereDoesntHave('transaksi')->with(['detailPesanans.menu', 'pelanggan'])->orderBy('created_at', 'desc')->get();
         return view('transaksis.create', compact('pesanans'));
     }
 
@@ -46,27 +46,25 @@ class TransaksiController extends Controller
             'bayar' => 'required|integer|min:0',
         ]);
 
-        // Ambil data pesanan untuk validasi total
-        $pesanan = Pesanan::with('menu')->findOrFail($request->idpesanan);
-        $calculatedTotal = $pesanan->menu->harga * $pesanan->jumlah;
-
-        // Validasi apakah total yang dikirim sama dengan total yang dihitung
-        if ($request->total != $calculatedTotal) {
-            return back()->with('error', 'Total harga tidak sesuai dengan pesanan. Silakan refresh halaman dan coba lagi.');
+        $pesanan = Pesanan::with('detailPesanans.menu')->findOrFail($request->idpesanan);
+        $calculatedTotal = 0;
+        foreach($pesanan->detailPesanans as $i){
+            $calculatedTotal += $i->menu->harga * $i->jumlah;
         }
 
-        // Pastikan bayar >= total
+        if ($request->total != $calculatedTotal) {
+            return back()->with('error', 'Total harga tidak sesuai dengan pesanan. Silakan refresh halaman dan coba lagi. ' . $calculatedTotal);
+        }
+
         if ($request->bayar < $request->total) {
             return back()->with('error', 'Jumlah bayar tidak boleh kurang dari total.');
         }
 
-        // Tambahkan status default
         $data = $request->all();
         $data['status'] = 'lunas';
 
         $transaksi = Transaksi::create($data);
 
-        // ✅ kalau transaksi berhasil, ubah status meja jadi "Tersedia" lagi
         $meja = $pesanan->meja;
         $meja->update(
             [
@@ -86,7 +84,7 @@ class TransaksiController extends Controller
      */
     public function show(Transaksi $transaksi)
     {
-        $transaksi->load(['pesanan.menu', 'pesanan.pelanggan']);
+        $transaksi->load(['pesanan.detailPesanans.menu', 'pesanan.pelanggan']);
         return view('transaksis.show', compact('transaksi'));
     }
 
@@ -95,7 +93,7 @@ class TransaksiController extends Controller
      */
     public function edit(Transaksi $transaksi)
     {
-        $pesanans = Pesanan::with(['menu', 'pelanggan'])->orderBy('created_at', 'desc')->get();
+        $pesanans = Pesanan::with(['detailPesanans.menu', 'pelanggan'])->orderBy('created_at', 'desc')->get();
         return view('transaksis.edit', compact('transaksi', 'pesanans'));
     }
 
@@ -133,7 +131,7 @@ class TransaksiController extends Controller
      */
     public function printReceipt(Transaksi $transaksi)
     {
-        $transaksi->load(['pesanan.menu', 'pesanan.pelanggan', 'pesanan.user']);
+        $transaksi->load(['pesanan.detailPesanans.menu', 'pesanan.pelanggan', 'pesanan.user']);
 
         $pdf = Pdf::loadView('receipt.pdf', compact('transaksi'));
         $pdf->setPaper('A4', 'portrait');
